@@ -21,23 +21,17 @@ class CustomRegisterSerializer(serializers.ModelSerializer):
         if data['password'] != data['password2']:
             raise serializers.ValidationError("Passwords must match.")
         return data
-    def save(self, request=None):  # Accept the request argument
-        user = super().save(request)  # Call parent to create user with email & password
-        user.first_name = self.validated_data['first_name']
-        user.last_name = self.validated_data['last_name']
-        user.role = self.validated_data['role']
+
+    def save(self, request=None):  # Accept request argument
+        user = User(
+            email=self.validated_data['email'],
+            first_name=self.validated_data['first_name'],
+            last_name=self.validated_data['last_name'],
+            role=self.validated_data['role']
+        )
+        user.set_password(self.validated_data['password'])
         user.save()
         return user
-    # def save(self, request=None):  # Accept request argument
-    #     user = User(
-    #         email=self.validated_data['email'],
-    #         first_name=self.validated_data['first_name'],
-    #         last_name=self.validated_data['last_name'],
-    #         role=self.validated_data['role']
-    #     )
-    #     user.set_password(self.validated_data['password'])
-    #     user.save()
-    #     return user
 
 
 # --- Your other serializers remain unchanged ---
